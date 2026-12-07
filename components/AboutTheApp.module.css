@@ -1,7 +1,7 @@
 /* "about-the-app": kortet med tekst om appen */
 .card {
   width: 358px;
-  height: 365px;
+  height: fill-content;
   padding: 40px 20px;
 }
 
