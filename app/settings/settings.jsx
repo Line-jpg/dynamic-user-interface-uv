@@ -6,31 +6,27 @@ import SettingsCard from "@/components/SettingsCard";
 import SunLogo from "@/components/SunLogo";
 import styles from "./settings.module.css";
 
-/** Indstillinger ("settings" i Figma, 402 × 928 px). */
+/** Indstillinger ("settings" i Figma, 402 × 1139 px). */
 export default function Settings() {
   return (
     <>
-      <Screen minHeight={928}>
+      <Screen minHeight={1139} tone="cream">
         <PageHeader title="Indstillinger" />
 
-        {/* push-notifications */}
-        <SettingsCard
-          title="Push Notifikationer"
-          settings={["Hvis UV-indeks stiger over 4", "Personlige tips baseret på hudtype"]}
-          height={188}
-          className={styles.pushNotificationsCard}
-        />
+        <div className={styles.cards}>
+          {/* Push Notifikationer */}
+          <SettingsCard
+            title="Push Notifikationer"
+            settings={["Hvis UV-indeks stiger over 4", "Personlige tips baseret på hudtype"]}
+            height={156}
+          />
 
-        {/* location-permissions */}
-        <SettingsCard
-          title="Lokation"
-          settings={["Appen må bruge din live lokation"]}
-          height={141}
-          className={styles.locationCard}
-        />
+          {/* Lokation */}
+          <SettingsCard title="Lokation" settings={["Appen må bruge din live lokation"]} height={132} />
 
-        {/* Reduced motion: slår animationer fra i hele appen */}
-        <ReducedMotionSetting className={styles.reducedMotionCard} />
+          {/* Reduceret bevægelse: ikke i Figma, men beholdt, så animationer stadig kan slås fra i hele appen */}
+          <ReducedMotionSetting />
+        </div>
 
         {/* SunLogo/Default */}
         <SunLogo className={styles.sunLogo} />

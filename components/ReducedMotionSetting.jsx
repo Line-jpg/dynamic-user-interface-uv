@@ -3,7 +3,7 @@
 import { setReducedMotion, useReducedMotion } from "@/lib/reducedMotion";
 import SettingsCard from "./SettingsCard";
 
-/** Indstillingskortet "Reduced motion". Kontakten viser og ændrer den gemte indstilling for hele appen. */
+/** Indstillingskortet "Reduceret bevægelse". Kontakten viser og ændrer den gemte indstilling for hele appen. */
 export default function ReducedMotionSetting({ className = "" }) {
   const reducedMotion = useReducedMotion();
 
@@ -17,8 +17,6 @@ export default function ReducedMotionSetting({ className = "" }) {
           onChange: setReducedMotion,
         },
       ]}
-      // Samme luft under teksten som "Lokation"-kortet (141 px til én linje; her to linjer)
-      height={157}
       className={className}
     />
   );

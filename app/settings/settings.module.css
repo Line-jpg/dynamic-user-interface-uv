@@ -1,17 +1,16 @@
 /* Indstillinger ("settings" i Figma) */
 
-.pushNotificationsCard {
-  margin: 27.54px 0 0 22px;
+/* Kortene starter 150 px fra toppen, 23 px fra venstre, med 28 px imellem */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 30px 0 0 23px;
 }
 
-.locationCard {
-  margin: 18px 0 0 22px;
-}
-
-.reducedMotionCard {
-  margin: 18px 0 0 22px;
-}
-
+/* Logoet står samme sted som i Figma, uanset hvor høje kortene er */
 .sunLogo {
-  margin: 87px 0 0 124px;
+  position: absolute;
+  top: 962px;
+  left: 126px;
 }
