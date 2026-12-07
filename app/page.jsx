@@ -4,6 +4,7 @@ import Screen from "@/components/Screen";
 import SunLogo from "@/components/SunLogo";
 import TodayUv from "@/components/TodayUv";
 import WeekDataExample from "@/components/WeekDataExample";
+import LocationDropdown from "@/components/LocationDropdown";
 import styles from "./page.module.css";
 
 /** Forsiden ("front-page" i Figma, 402 × 1599 px). */
@@ -13,6 +14,8 @@ export default function Forside() {
       {/* Levende baggrund, der skifter farve efter UV på urets tidspunkt */}
       <Screen minHeight={1599} tone="white" background={<ReactiveGradient />}>
         <div className={styles.content}>
+          <LocationDropdown />
+
           {/* front-page-title */}
           <h1 className={styles.title}>
             UV Index i dag
