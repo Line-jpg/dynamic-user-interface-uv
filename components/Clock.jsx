@@ -1,299 +1,203 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "@/lib/reducedMotion";
-import { uvAtMinutes, uvLevel } from "@/lib/uv";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { formatMinutes, uvAtMinutes, uvLevel } from "@/lib/uv";
 import styles from "./Clock.module.css";
 
-// Interaktivt 24-timers ur fra Figma ("Loop Clock Every 24 Hours").
-// Træk håndtaget rundt for at vælge et tidspunkt. To omgange = et døgn.
-// Midten viser UV-indekset på det valgte tidspunkt. Data hentes af forælderen (TodayUv) og gives som props.
+// Interaktivt UV-ur fra Figma ("Dynamic UI Eksamen – optimering", kodelag 3604:2624).
+// Træk i skiven for at vælge et tidspunkt. Én omgang = 12 timer, to omgange = et døgn.
+// Stregerne bliver længere, tykkere og gløder i risikofarven, jo højere UV'en er.
+// Data hentes af forælderen (TodayUv via UvContext) og gives som props.
 
-const VIEW_WIDTH = 349;
-const VIEW_HEIGHT = 369;
-const CENTER_X = VIEW_WIDTH / 2;
-const CENTER_Y = VIEW_HEIGHT / 2;
-const HANDLE_RADIUS = 103;
-const OUTER_TICK_RADIUS = 153;
-const TICK_COUNT = 60;
-const FULL_DAY_ANGLE = Math.PI * 4;
 const MINUTES_PER_DAY = 24 * 60;
+const MINUTES_PER_TURN = 12 * 60;
 
-// Afrunder til 3 decimaler, så serveren og browseren tegner præcis de samme tal (undgår hydrerings-fejl).
-const round = (value) => Math.round(value * 1000) / 1000;
+// De 60 streger rundt om uret. Hver er sin egen PNG fra Figma (let forskellige længder).
+const TICK_ASSETS = [
+  "124a5", "cc818", "2f174", "9f6d3", "62d10", "a6d1a", "24234", "e2cb8", "734d7", "97aec",
+  "0088c", "fd47e", "b921b", "23f08", "ab397", "e92bc", "f4e24", "2600c", "b47ca", "15a7d",
+  "3aebc", "b9287", "fc05d", "3a010", "893b8", "44593", "e3e14", "a4082", "0013d", "9b53e",
+  "3eaa4", "3819b", "591ba", "b838b", "4f86d", "4542d", "0371e", "5de89", "e99be", "967fb",
+  "9c768", "3fe98", "9d790", "cd2f4", "45431", "bd38c", "b85c2", "daf71", "48f70", "60710",
+  "65604", "ee873", "0e65b", "20db9", "25d6d", "e084b", "23cce", "80153", "bc5ef", "83404",
+];
 
-function pointOnCircle(angle, radius) {
-  return {
-    x: round(CENTER_X + Math.sin(angle) * radius),
-    y: round(CENTER_Y - Math.cos(angle) * radius),
-  };
-}
+// Risikofarver fra designet, sat på WHO-niveauerne fra lib/uv.js.
+const LEVEL_COLORS = {
+  Lav: "#13A300",
+  Moderat: "#FFB800",
+  Høj: "#FF711D",
+  "Meget høj": "#FF0B0B",
+  Ekstrem: "#D11EFF",
+};
+const NEUTRAL_COLOR = "#FFFFFF";
 
-function baseTickLength(index) {
-  if (index % 15 === 0) return 56;
-  if (index % 5 === 0) return 44;
+// UV 12 giver fuldt udslag i stregerne (som i designet).
+const FULL_INTENSITY_UV = 12;
 
-  // Designet bruger let varierende stregelængder i stedet for et stift mønster.
-  return 24 + ((Math.sin(index * 2.17) + 1) / 2) * 12;
-}
-
-function wrapDayAngle(angle) {
-  return ((angle % FULL_DAY_ANGLE) + FULL_DAY_ANGLE) % FULL_DAY_ANGLE;
-}
-
-function minutesFromAngle(angle) {
-  return Math.min(Math.round((angle / FULL_DAY_ANGLE) * MINUTES_PER_DAY), MINUTES_PER_DAY - 1);
-}
-
-function angleFromMinutes(minutes) {
-  return (minutes / MINUTES_PER_DAY) * FULL_DAY_ANGLE;
-}
-
-function formatTime(angle) {
-  const totalMinutes = minutesFromAngle(angle);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
-}
+const wrapMinutes = (minutes) => ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 
 export default function Clock({ uvData = null, uvError = null, initialMinutes = 0, onMinutesChange }) {
-  const svgRef = useRef(null);
-  const frameRef = useRef(null);
-  const strengthRef = useRef(0);
-  const targetStrengthRef = useRef(0);
-  const totalAngleRef = useRef(angleFromMinutes(initialMinutes));
-  const previousPointerAngleRef = useRef(null);
-  const [angle, setAngle] = useState(() => angleFromMinutes(initialMinutes));
+  const dialRef = useRef(null);
+  const dragRef = useRef(null);
+  // totalMinutes tæller videre forbi midnat, så skiven drejer den korte vej rundt i stedet for baglæns.
+  const [totalMinutes, setTotalMinutes] = useState(() => wrapMinutes(Math.round(initialMinutes)));
+  const minutes = wrapMinutes(totalMinutes);
   const [isDragging, setIsDragging] = useState(false);
-  const [waveStrength, setWaveStrength] = useState(0);
-  const [waveOrigin, setWaveOrigin] = useState(() =>
-    pointOnCircle(angleFromMinutes(initialMinutes) % (Math.PI * 2), HANDLE_RADIUS),
-  );
-  // Fortæl forælderen, hvilket tidspunkt uret står på, så "Info om risiko" kan følge med.
-  useEffect(() => {
-    onMinutesChange?.(minutesFromAngle(angle));
-  }, [angle, onMinutesChange]);
 
-  const uv = uvData ? uvAtMinutes(uvData.points, minutesFromAngle(angle)) : null;
+  // Fortæl forælderen, hvilket tidspunkt uret står på, så kasserne og baggrunden kan følge med.
+  useEffect(() => {
+    onMinutesChange?.(minutes);
+  }, [minutes, onMinutesChange]);
+
+  const exactUv = uvData ? uvAtMinutes(uvData.points, minutes) : null;
   // WHO's skala bruger det afrundede UV-indeks, så tal og risikotekst altid passer sammen.
-  const roundedUv = uv === null ? null : Math.round(uv);
+  const roundedUv = exactUv === null ? null : Math.round(exactUv);
+  const level = roundedUv === null ? null : uvLevel(roundedUv);
+  const uvColor = level ? LEVEL_COLORS[level] : NEUTRAL_COLOR;
+  const uvIntensity = exactUv === null ? 0 : Math.min(Math.max(exactUv, 0) / FULL_INTENSITY_UV, 1);
+
   const uvValue = roundedUv ?? "–";
-  const riskText = uvError ? "Ingen data" : roundedUv === null ? "Henter…" : `${uvLevel(roundedUv)} Risiko`;
+  const riskText = uvError ? "Ingen data" : level ? `${level} risiko` : "Henter…";
+  const timeText = formatMinutes(minutes);
 
-  const handle = useMemo(() => pointOnCircle(angle % (Math.PI * 2), HANDLE_RADIUS), [angle]);
-
-  // Bølgen i stregerne glider blødt mod sin målstyrke, én frame ad gangen.
-  const animateWave = useCallback(() => {
-    const step = () => {
-      const difference = targetStrengthRef.current - strengthRef.current;
-      strengthRef.current += difference * 0.18;
-
-      if (Math.abs(difference) < 0.002) {
-        strengthRef.current = targetStrengthRef.current;
-        setWaveStrength(strengthRef.current);
-        frameRef.current = null;
-        return;
-      }
-
-      setWaveStrength(strengthRef.current);
-      frameRef.current = requestAnimationFrame(step);
-    };
-    step();
-  }, []);
-
-  // Ved reduceret bevægelse bliver stregerne liggende i stedet for at bølge.
-  const reducedMotion = useReducedMotion();
-  const setWaveTarget = useCallback(
-    (target) => {
-      targetStrengthRef.current = reducedMotion ? 0 : target;
-      if (frameRef.current === null) {
-        frameRef.current = requestAnimationFrame(animateWave);
-      }
-    },
-    [animateWave, reducedMotion],
-  );
-
-  useEffect(() => {
-    return () => {
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    };
-  }, []);
-
-  const updateFromPointer = useCallback((clientX, clientY) => {
-    const svg = svgRef.current;
-    if (!svg) return;
-
-    const bounds = svg.getBoundingClientRect();
-    const x = ((clientX - bounds.left) / bounds.width) * VIEW_WIDTH;
-    const y = ((clientY - bounds.top) / bounds.height) * VIEW_HEIGHT;
-    const rawAngle = Math.atan2(x - CENTER_X, CENTER_Y - y);
-    const pointerAngle = rawAngle < 0 ? rawAngle + Math.PI * 2 : rawAngle;
-
-    setWaveOrigin({ x, y });
-
-    if (previousPointerAngleRef.current === null) {
-      previousPointerAngleRef.current = pointerAngle;
-      return;
-    }
-
-    let delta = pointerAngle - previousPointerAngleRef.current;
-    if (delta > Math.PI) delta -= Math.PI * 2;
-    if (delta < -Math.PI) delta += Math.PI * 2;
-
-    const nextAngle = wrapDayAngle(totalAngleRef.current + delta);
-    totalAngleRef.current = nextAngle;
-    previousPointerAngleRef.current = pointerAngle;
-    setAngle(nextAngle);
-  }, []);
-
-  const beginDrag = (event) => {
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    previousPointerAngleRef.current = null;
-    setIsDragging(true);
-    setWaveTarget(1);
-    updateFromPointer(event.clientX, event.clientY);
-  };
-
-  const moveDrag = (event) => {
-    if (!isDragging) return;
-    updateFromPointer(event.clientX, event.clientY);
-  };
-
-  const endDrag = (event) => {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    previousPointerAngleRef.current = null;
-    setIsDragging(false);
-    setWaveTarget(0);
-  };
-
-  const adjustTime = (minutes) => {
-    const step = (minutes / MINUTES_PER_DAY) * FULL_DAY_ANGLE;
-    const next = wrapDayAngle(totalAngleRef.current + step);
-    totalAngleRef.current = next;
-    setAngle(next);
-    setWaveOrigin(pointOnCircle(next % (Math.PI * 2), HANDLE_RADIUS));
-    setWaveTarget(0.7);
-    window.setTimeout(() => setWaveTarget(0), 180);
-  };
-
-  const onKeyDown = (event) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-      event.preventDefault();
-      adjustTime(event.shiftKey ? 60 : 5);
-    }
-    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-      event.preventDefault();
-      adjustTime(event.shiftKey ? -60 : -5);
-    }
-    if (event.key === "Home") {
-      event.preventDefault();
-      totalAngleRef.current = 0;
-      setAngle(0);
-      setWaveOrigin(pointOnCircle(0, HANDLE_RADIUS));
-    }
-  };
+  // Skiven og prikken drejer én omgang pr. 12 timer.
+  const rotation = (totalMinutes / MINUTES_PER_TURN) * 360;
 
   const ticks = useMemo(
     () =>
-      Array.from({ length: TICK_COUNT }, (_, index) => {
-        const tickAngle = (index / TICK_COUNT) * Math.PI * 2;
-        const baseLength = baseTickLength(index);
-        const innerRadius = OUTER_TICK_RADIUS - baseLength;
-        const inner = pointOnCircle(tickAngle, innerRadius);
-        const baseMidpoint = pointOnCircle(tickAngle, innerRadius + baseLength / 2);
-        const distance = Math.hypot(baseMidpoint.x - waveOrigin.x, baseMidpoint.y - waveOrigin.y);
-        const normalizedDistance = Math.min(distance / 105, 1);
-        const falloff = Math.pow(1 - normalizedDistance, 2) * (3 - 2 * (1 - normalizedDistance));
-        const length = baseLength + falloff * 36 * waveStrength;
-        const outer = pointOnCircle(tickAngle, innerRadius + length);
+      TICK_ASSETS.map((asset, index) => {
+        // Faste "tilfældige" tal pr. streg, så de ikke bevæger sig ens.
+        const energy = 0.45 + ((index * 37) % 100) / 100;
+        const jitter = ((index * 29) % 21) - 10;
+        const tilt = ((index * 43) % 13) - 6;
 
-        return {
-          index,
-          inner,
-          outer,
-          width: index % 15 === 0 ? 3 : index % 5 === 0 ? 2 : 1.15,
-        };
+        return (
+          <span
+            className={styles.tick}
+            key={asset}
+            style={{
+              "--spike-offset": `${jitter * uvIntensity}px`,
+              "--spike-scale": 1 + uvIntensity * energy * 1.15,
+              "--spike-thickness": `${2 + uvIntensity * energy * 2.4}px`,
+              "--spike-angle": `${tilt * uvIntensity}deg`,
+              "--spike-glow": `${uvIntensity * 5}px`,
+              transform: `rotate(${index * 6}deg)`,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- små streger fra Figma, ingen optimering nødvendig */}
+            <img alt="" src={`/figma/clock-ticks/${asset}.png`} />
+          </span>
+        );
       }),
-    [waveOrigin.x, waveOrigin.y, waveStrength],
+    [uvIntensity],
   );
 
+  function angleFromPointer(clientX, clientY) {
+    const bounds = dialRef.current?.getBoundingClientRect();
+    if (!bounds) return 0;
+    return Math.atan2(clientY - (bounds.top + bounds.height / 2), clientX - (bounds.left + bounds.width / 2));
+  }
+
+  function onPointerDown(event) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { angle: angleFromPointer(event.clientX, event.clientY) };
+    setIsDragging(true);
+  }
+
+  function onPointerMove(event) {
+    if (!dragRef.current) return;
+    const currentAngle = angleFromPointer(event.clientX, event.clientY);
+    let delta = currentAngle - dragRef.current.angle;
+    if (delta > Math.PI) delta -= Math.PI * 2;
+    if (delta < -Math.PI) delta += Math.PI * 2;
+    // Én hel omgang med fingeren = 12 timer, så prikken følger fingeren rundt.
+    const minuteDelta = (delta / (Math.PI * 2)) * MINUTES_PER_TURN;
+    dragRef.current.angle = currentAngle;
+    dragRef.current.carry = (dragRef.current.carry ?? 0) + minuteDelta;
+    const whole = Math.trunc(dragRef.current.carry);
+    if (whole !== 0) {
+      dragRef.current.carry -= whole;
+      setTotalMinutes((current) => current + whole);
+    }
+  }
+
+  function onPointerUp() {
+    dragRef.current = null;
+    setIsDragging(false);
+  }
+
+  function onKeyDown(event) {
+    const step = event.shiftKey ? 60 : 5;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setTotalMinutes((current) => current + step);
+    }
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setTotalMinutes((current) => current - step);
+    }
+    if (event.key === "Home") {
+      event.preventDefault();
+      setTotalMinutes((current) => current - wrapMinutes(current));
+    }
+  }
+
   return (
-    <section className={styles.clock} aria-label="Interaktivt 24-timers ur">
-      <svg
-        ref={svgRef}
-        className={styles.clockFace}
-        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-        role="group"
-        aria-label={`Valgt tidspunkt ${formatTime(angle)}. UV-indeks ${uvValue}, ${riskText}`}
+    <section
+      className={styles.clock}
+      aria-label="Interaktivt UV-ur"
+      style={{ "--uv-color": uvColor, "--uv-intensity": uvIntensity }}
+    >
+      <div
+        className={styles.dial}
+        ref={dialRef}
+        role="slider"
+        aria-label="Tidspunkt"
+        aria-valuemin={0}
+        aria-valuemax={MINUTES_PER_DAY - 1}
+        aria-valuenow={minutes}
+        aria-valuetext={`${timeText}, UV ${uvValue}, ${riskText}`}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
       >
-        <g aria-hidden="true">
-          {ticks.map((tick) => (
-            <line
-              key={tick.index}
-              className={styles.tick}
-              x1={tick.inner.x}
-              y1={tick.inner.y}
-              x2={tick.outer.x}
-              y2={tick.outer.y}
-              strokeWidth={tick.width}
-            />
-          ))}
-        </g>
+        <div
+          className={`${styles.rotaryFace} ${isDragging ? styles.isDragging : ""}`}
+          style={{ transform: `rotate(${rotation}deg)` }}
+        >
+          {ticks}
+        </div>
+        <span className={`${styles.hour} ${styles.hour12}`} aria-hidden="true">
+          12
+        </span>
+        <span className={`${styles.hour} ${styles.hour3}`} aria-hidden="true">
+          3
+        </span>
+        <span className={`${styles.hour} ${styles.hour6}`} aria-hidden="true">
+          6
+        </span>
+        <span className={`${styles.hour} ${styles.hour9}`} aria-hidden="true">
+          9
+        </span>
+        <span
+          className={`${styles.timeIndicator} ${isDragging ? styles.isDragging : ""}`}
+          style={{ transform: `rotate(${rotation}deg)` }}
+          aria-hidden="true"
+        >
+          <span />
+        </span>
+      </div>
 
-        <g className={styles.hourNumbers} aria-hidden="true">
-          <text x={CENTER_X} y="23" textAnchor="middle">
-            12
-          </text>
-          <text x="342" y={CENTER_Y + 8} textAnchor="middle">
-            3
-          </text>
-          <text x={CENTER_X} y="364" textAnchor="middle">
-            6
-          </text>
-          <text x="7" y={CENTER_Y + 8} textAnchor="middle">
-            9
-          </text>
-        </g>
-
-        <g className={styles.uvInfo} aria-hidden="true">
-          <text className={styles.infoLabel} x={CENTER_X} y="118" textAnchor="middle">
-            UV-INDEKS
-          </text>
-          <text className={styles.uvValue} x={CENTER_X} y="193" textAnchor="middle">
-            {uvValue}
-          </text>
-          <text className={styles.infoLabel} x={CENTER_X} y="220" textAnchor="middle">
-            {riskText}
-          </text>
-          <rect x="152.5" y="229.5" width="44.5" height="27" rx="9.7" />
-          <text className={styles.infoLabel} x={CENTER_X} y="247" textAnchor="middle">
-            {formatTime(angle)}
-          </text>
-        </g>
-
-        <circle
-          className={`${styles.timeHandle} ${isDragging ? styles.timeHandleDragging : ""}`}
-          cx={handle.x}
-          cy={handle.y}
-          r="9"
-          tabIndex={0}
-          role="slider"
-          aria-label="Valgt tidspunkt"
-          aria-valuemin={0}
-          aria-valuemax={MINUTES_PER_DAY - 1}
-          aria-valuenow={minutesFromAngle(angle)}
-          aria-valuetext={`${formatTime(angle)}, UV ${uvValue}`}
-          onPointerDown={beginDrag}
-          onPointerMove={moveDrag}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onKeyDown={onKeyDown}
-        />
-      </svg>
+      <div className={styles.readout} aria-hidden="true">
+        <p className={styles.eyebrow}>UV-INDEKS</p>
+        <p className={styles.uvNumber}>{uvValue}</p>
+        <p className={styles.risk}>{riskText}</p>
+        <p className={styles.time}>{timeText}</p>
+      </div>
     </section>
   );
 }

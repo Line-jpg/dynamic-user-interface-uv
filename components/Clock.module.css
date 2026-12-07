@@ -1,79 +1,199 @@
 /*
- * Det interaktive 24-timers ur (styling fra Figma-urets index.css).
- * Ingen baggrund: forsidens panel ses igennem.
+ * Det interaktive UV-ur (styling fra Figma-kodelagets index.css).
+ * Figma-koden skalerer med vw. Her er værdierne regnet om til faste pixels for appens 402 px brede telefon.
+ * Ingen baggrund: forsidens glaspanel ses igennem.
  */
 
 .clock {
   position: relative;
-  width: 349px;
-  aspect-ratio: 349 / 369;
-  background: transparent;
+  width: 306px;
+  aspect-ratio: 1;
+  color: var(--color-white);
+  font-family: var(--font-sans);
 }
 
-.clockFace {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+/* Hele skiven er det, man trækker i */
+.dial {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  cursor: grab;
+  border-radius: 50%;
+  outline: none;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+}
+
+.dial:active {
+  cursor: grabbing;
+}
+
+.dial:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 6px color-mix(in srgb, var(--uv-color) 70%, transparent);
+}
+
+/* Ringen med de 60 streger, som drejer med tiden */
+.rotaryFace {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 3000ms cubic-bezier(0.22, 0.75, 0.25, 1);
+  will-change: transform;
+}
+
+.rotaryFace.isDragging {
+  transition: none;
 }
 
 .tick {
-  stroke: #ffffff;
-  stroke-linecap: round;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  transform-origin: center;
 }
 
-.hourNumbers,
-.uvInfo {
-  fill: #ffffff;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-weight: 400;
-}
-
-.hourNumbers {
-  font-size: 24px;
-}
-
-.uvInfo rect {
-  fill: transparent;
-  stroke: #ffffff;
-  stroke-width: 1.215px;
-}
-
-.infoLabel {
-  font-size: 9.72px;
-}
-
-.uvValue {
-  font-size: 77.76px;
-}
-
-.timeHandle {
-  fill: #181818;
-  stroke: #ffffff;
-  stroke-width: 1.8px;
-  cursor: grab;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 35%));
+.tick img {
+  position: absolute;
+  top: calc(-146.7px + var(--spike-offset));
+  left: 0;
+  display: block;
+  width: 24.1px;
+  height: var(--spike-thickness);
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(calc(90deg + var(--spike-angle))) scaleX(var(--spike-scale));
+  object-fit: fill;
+  filter: drop-shadow(0 0 var(--spike-glow) color-mix(in srgb, var(--uv-color) 75%, transparent));
+  pointer-events: none;
   transition:
-    r 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    fill 180ms ease;
-  outline: none;
+    top 500ms ease,
+    width 500ms ease,
+    height 500ms ease,
+    transform 500ms ease,
+    filter 500ms ease;
 }
 
-.timeHandle:hover,
-.timeHandle:focus-visible {
-  fill: #292929;
-  stroke-width: 2.5px;
+/* Hver 5. streg (timestreg) er længere */
+.tick:nth-child(5n + 1) img {
+  width: 36.2px;
 }
 
-.timeHandle:focus-visible {
-  filter: drop-shadow(0 0 5px rgb(255 255 255 / 65%));
+/* Tallene 12, 3, 6 og 9 uden for ringen */
+.hour {
+  position: absolute;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+  transform-origin: center;
 }
 
-.timeHandleDragging {
-  r: 11px;
-  cursor: grabbing;
-  fill: #242424;
+.hour12 {
+  top: -13%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hour3 {
+  top: 50%;
+  right: -11%;
+  transform: translateY(-50%);
+}
+
+.hour6 {
+  bottom: -13%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hour9 {
+  top: 50%;
+  left: -11%;
+  transform: translateY(-50%);
+}
+
+/* Prikken, der viser det valgte tidspunkt */
+.timeIndicator {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: 50%;
+  transform-origin: center;
+  pointer-events: none;
+  transition: transform 3000ms cubic-bezier(0.22, 0.75, 0.25, 1);
+}
+
+.timeIndicator.isDragging {
+  transition: none;
+}
+
+.timeIndicator > span {
+  position: absolute;
+  top: 7.5%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%);
+  border: 2px solid var(--color-white);
+  border-radius: 50%;
+  background: var(--uv-color);
+  box-shadow:
+    0 0 0 3px rgb(9 0 71 / 0.55),
+    0 0 16px var(--uv-color);
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Midten: UV-tal, risiko og klokkeslæt */
+.readout {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: 48%;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin-bottom: 2px;
+  font-size: 10.85px;
+  letter-spacing: 0.03em;
+}
+
+.uvNumber {
+  min-width: 1.45em;
+  font-size: 84.4px;
+  line-height: 0.98;
+}
+
+.risk {
+  margin-top: 8px;
+  font-size: 13.7px;
+  white-space: nowrap;
+}
+
+.time {
+  margin-top: 10px;
+  border: 1.2px solid var(--color-white);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 13.7px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotaryFace,
+  .timeIndicator,
+  .tick img {
+    transition-duration: 0.01ms;
+  }
 }
