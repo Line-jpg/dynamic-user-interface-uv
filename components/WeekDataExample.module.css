@@ -6,7 +6,7 @@
 .times {
   display: flex;
   justify-content: space-between;
-  margin: 0 10px 12px;
+  margin: 8px 10px 12px;
   color: var(--color-white);
   font-size: 14px;
   line-height: 1.5;

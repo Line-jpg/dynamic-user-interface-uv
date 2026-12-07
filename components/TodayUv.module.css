@@ -2,7 +2,7 @@
 .clockPanel {
   display: flex;
   height: 399px;
-  margin-top: 24px;
+  margin-top: 16px;
   align-items: center;
   justify-content: center;
 }

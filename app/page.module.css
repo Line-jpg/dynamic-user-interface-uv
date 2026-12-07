@@ -8,9 +8,9 @@
 .title {
   width: 299px;
   height: 37px;
-  margin: 28px 0 0 -1px;
-  text-align: center;
-  font-size: 36px;
+  margin: 16px 0 0 -1px;
+  text-align: start;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.5;
 }
