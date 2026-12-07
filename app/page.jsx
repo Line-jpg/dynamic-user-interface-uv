@@ -3,14 +3,13 @@ import ReactiveGradient from "@/components/ReactiveGradient";
 import Screen from "@/components/Screen";
 import SunLogo from "@/components/SunLogo";
 import TodayUv from "@/components/TodayUv";
-import { UvProvider } from "@/components/UvContext";
 import WeekUv from "@/components/WeekUv";
 import styles from "./page.module.css";
 
 /** Forsiden ("front-page" i Figma, 402 × 1599 px). */
 export default function Forside() {
   return (
-    <UvProvider>
+    <>
       {/* Levende baggrund, der skifter farve efter UV på urets tidspunkt */}
       <Screen minHeight={1599} tone="white" background={<ReactiveGradient />}>
         <div className={styles.content}>
@@ -37,6 +36,6 @@ export default function Forside() {
       </Screen>
 
       <Navbar />
-    </UvProvider>
+    </>
   );
 }

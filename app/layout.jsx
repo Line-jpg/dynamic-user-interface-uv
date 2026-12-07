@@ -2,6 +2,7 @@ import Script from "next/script";
 import "./globals.css";
 import { reducedMotionScript } from "@/lib/reducedMotionScript";
 import styles from "./layout.module.css";
+import { UvProvider } from "@/components/UvContext";
 
 export const metadata = {
   title: "UV Index",
@@ -18,7 +19,9 @@ export default function RootLayout({ children }) {
         <Script id="reduced-motion" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: reducedMotionScript }} />
         {/* iPhone-ramme: altid præcis 402 × 874 px. Er vinduet lavere, scroller siden i stedet for at skalere telefonen. */}
         <div className={styles.phoneFrame}>
-          <div className={styles.phoneScreen}>{children}</div>
+          <div className={styles.phoneScreen}>
+            <UvProvider>{children}</UvProvider>
+          </div>
         </div>
       </body>
     </html>
