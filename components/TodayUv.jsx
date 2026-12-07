@@ -48,7 +48,7 @@ export default function TodayUv() {
       <div className={styles.infoBoxes}>
         <RiskInformationBox
           advice={selectedLevel ? uvAdvice(selectedLevel) : placeholder}
-          risk={selectedLevel ? `${selectedLevel} Risiko` : placeholder}
+          level={selectedLevel ?? placeholder}
           className={styles.riskBox}
         />
       </div>

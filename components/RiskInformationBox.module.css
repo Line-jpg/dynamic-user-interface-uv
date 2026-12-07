@@ -1,37 +1,36 @@
-/* "Info om risiko" (174 × 174 px) */
+/* Risikoboksens indhold; glassPanel-baggrunden bevares fra den eksisterende boks. */
 .box {
   display: flex;
-  width: 174px;
-  height: 174px;
+  width: 100%;
+  min-height: fill-content;
   flex-shrink: 0;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 21px;
-  padding: 33px 24px;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
 }
 
-/* Rådet, fx "Søg skygge midt på dagen og brug solcreme" */
+/* Rådet under risikoniveauet */
 .advice {
   width: 100%;
-  height: 51px;
   text-align: center;
   font-size: 14px;
   line-height: 1.5;
+  letter-spacing: -0.154px;
   color: var(--color-white);
 }
 
-/* Det lyse mærke med risikoniveauet, fx "Moderat Risiko" */
+/* Den gennemsigtige, tyndt indrammede badge fra Figma */
 .riskBadge {
   display: flex;
-  width: 100%;
-  height: 33px;
-  align-items: flex-start;
+  min-height: 35px;
+  align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
   border-radius: 12px;
-  background: var(--color-paper);
   text-align: center;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--color-text-primary);
+  font-size: 16px;
+  line-height: normal;
+  color: var(--color-white);
 }
