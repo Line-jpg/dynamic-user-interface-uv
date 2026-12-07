@@ -17,3 +17,8 @@
   position: relative;
   z-index: 1;
 }
+
+/* Solsikkerhed har en lys sandfarvet bund */
+.screenCream {
+  background: #f8f4f1;
+}

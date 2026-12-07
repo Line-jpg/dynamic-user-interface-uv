@@ -1,6 +1,27 @@
 /* Solsikkerhed ("sun-safety" i Figma) */
 
-/* Logoet nederst, centreret */
-.sunLogo {
-  margin: 32.94px auto 0;
+/* Alt under sidetitlen: 17 px fra venstre, 365 px bredt, starter 147 px fra toppen */
+.content {
+  display: flex;
+  width: 365px;
+  flex-direction: column;
+  align-items: center;
+  gap: 61px;
+  margin: 27px 0 0 17px;
+}
+
+.sections {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  /* I designet starter "UV forhold" først under navbaren på første skærm */
+  gap: 452px;
+}
+
+/* De tre kort med 30 px imellem */
+.accordions {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 30px;
 }

@@ -23,7 +23,7 @@ const levels = [
 /** "meaning-uv-text" og "UV forhold" fra Figma: hvad de fem UV-niveauer betyder. */
 export default function UvConditions() {
   return (
-    <section>
+    <section className={styles.section}>
       <h2 className={styles.title}>
         Hvad betyder de forskellige UV forhold?
       </h2>

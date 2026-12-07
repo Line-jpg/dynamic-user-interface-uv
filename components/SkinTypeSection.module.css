@@ -1,106 +1,210 @@
-/* ---- "skin-type": kortet med den valgte hudtype ---- */
+/* "Accordion / Din hudtype" og "Accordion / Personlige tips" på Solsikkerhed */
 
-.skinTypeCard {
-  width: 360px;
-  margin: 24.6px 0 0 22px;
-  padding: 26px 27px;
-  border: 3px solid var(--color-white);
-  border-radius: 25px;
-  background: rgba(15, 15, 15, 0.2);
-  color: var(--color-white);
-}
+/* ---- Det runde hudtype-mærke ---- */
 
-.skinTypeContent {
+.badge {
   display: flex;
-  height: 90px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 11px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-radius: 9999px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.skinTypeHeader {
+button.badge {
+  cursor: pointer;
+}
+
+/* I kortets top: 36 px rundt med sort kant */
+.headerBadge {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 11.111px;
+  border-width: 1.111px;
+  border-color: #000000;
+  font-size: 17.778px;
+  line-height: 21.333px;
+  color: #000000;
+}
+
+/* Den valgte hudtype i det åbne kort: hvid kant */
+.selectedBadge {
+  min-width: 43px;
+  padding: 10px;
+  border-width: 1px;
+  border-color: var(--color-white);
+  font-size: 16px;
+  line-height: 19.2px;
+  color: var(--color-text-primary);
+}
+
+/* Listen over de andre hudtyper: sort kant */
+.listBadge {
+  min-width: 43px;
+  padding: 10px;
+  border-width: 1px;
+  border-color: #000000;
+  font-size: 16px;
+  line-height: 19.2px;
+  color: #101010;
+}
+
+/* ---- Lukket kort: rækken "Læs om alle hudtyper" ---- */
+
+.readAllRow {
+  display: flex;
+  width: 100%;
+  height: 52px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  border-top: 1px solid #000000;
+  cursor: pointer;
+  text-align: left;
+}
+
+.readAllText {
+  flex: 1 0 0;
+  min-width: 1px;
+  font-size: 16px;
+  line-height: 19.2px;
+  color: #000000;
+}
+
+.expandButton {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+/* ---- Åbent kort ---- */
+
+.hudtypeChevron {
+  position: relative;
+  width: 28px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* "Hudtype" + mærke */
+.typeHeader {
   position: relative;
   width: 143px;
   height: 40px;
   flex-shrink: 0;
 }
 
-.skinTypeLabel {
+.typeLabel {
   position: absolute;
   top: 10.5px;
   left: 0;
-  height: 19px;
+  width: 85px;
   font-size: 16px;
   font-weight: 700;
   line-height: 19.2px;
+  color: var(--color-text-primary);
 }
 
-/* Den runde knap med hudtypens tal (farven sættes pr. hudtype). Åbner oversigten. */
-.skinTypeButton {
+.typeBadgeSlot {
   position: absolute;
   top: 0;
   left: 100px;
+}
+
+.typeDescription {
+  font-size: 14px;
+  line-height: 19.2px;
+  color: var(--color-text-primary);
+}
+
+/* "Din hudtype – detaljer": den valgte hudtype i et lyst glaspanel */
+.selectedPanel {
   display: flex;
-  width: 43px;
+  min-height: 142px;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  border: 1px solid var(--color-white);
-  border-radius: 9999px;
-  cursor: pointer;
+  gap: 11px;
+  padding: 26px 27px;
+  border-radius: 25px;
+  background: rgb(255 255 255 / 30%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 -1px 0 rgb(255 255 255 / 60%);
+}
+
+/* "hudtyper": listen over de andre hudtyper */
+.typeList {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 0 20px 20px;
+}
+
+.listItem {
+  position: relative;
+  width: 278px;
+  height: 138px;
+}
+
+.listItem .typeDescription {
+  position: absolute;
+  top: 51px;
+  left: 0;
+  width: 278px;
+}
+
+/* ---- Personlige tips ---- */
+
+/* "Personlige tips – indhold": lyst glaspanel */
+.tipsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 40px 20px;
+  border-radius: 30px;
+  background: rgb(255 255 255 / 30%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 -1px 0 rgb(255 255 255 / 60%);
+}
+
+.tipsTitleGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tipsTitle {
   font-size: 16px;
   font-weight: 700;
-  line-height: 19.2px;
-  color: #693d3d;
+  line-height: 26.4px;
+  color: var(--color-text-primary);
 }
 
-.skinTypeDescription {
-  width: 100%;
-  height: 39px;
-  font-size: 14px;
-  line-height: 19.2px;
-}
-
-/* ---- "personal-tips": tips til den valgte hudtype ---- */
-
-.tipsCard {
-  width: 360px;
-  height: 429px;
-  margin: 20px 0 0 21px;
-  padding: 40px 20px;
-  font-size: 14px;
-  line-height: 19.2px;
+.tipsUnderline {
+  width: 34px;
+  height: 3px;
+  background: var(--color-white);
 }
 
 .tipsList {
   width: 316px;
   list-style: disc;
+  font-size: 14px;
+  line-height: 19.2px;
+  color: var(--color-text-primary);
 }
 
-/* Hvert tip har sin egen højde og afstand, så linjerne står som i Figma */
+/* Hvert tip efterfølges af en tom linje, som i Figma */
 .tip {
   margin-inline-start: 21px;
 }
 
-.tipAvoidMidday {
-  height: 83.6px;
-  margin-top: 13px;
-}
-
-.tipClothing {
-  height: 74px;
-  margin-top: 14px;
-}
-
-.tipHydration {
-  height: 46px;
-  margin-top: 6px;
-}
-
-.tipMoreInfo {
-  height: 63px;
-  margin-top: 14px;
+.tip + .tip {
+  margin-top: 19.2px;
 }
 
 .link {

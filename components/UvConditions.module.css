@@ -1,18 +1,21 @@
-/* "Hvad betyder de forskellige UV forhold?" */
+/* "Hvad betyder de forskellige UV forhold?" (sidens layout styrer placering og bredde) */
+.section {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 9px;
+}
+
 .title {
-  width: 356px;
-  height: 66px;
-  margin: 58.94px 0 0 22px;
   font-size: 22px;
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: -0.242px;
-  color: var(--color-text-primary);
+  color: #000000;
 }
 
 .levelList {
-  width: 360px;
-  margin: 6.06px 0 0 21px;
+  width: 100%;
 }
 
 /* Én række: solhat-smiley + niveau og råd */
