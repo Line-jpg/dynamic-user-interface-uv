@@ -1,9 +1,8 @@
 /* Om appen ("about" i Figma) */
 
-.aboutCard {
-  margin: 27.6px 0 0 22px;
-}
-
+/* Logoet står samme sted som i Figma, uanset hvor høje kortene er */
 .sunLogo {
-  margin: 68.94px 0 0 124px;
+  position: absolute;
+  top: 957px;
+  left: 126px;
 }

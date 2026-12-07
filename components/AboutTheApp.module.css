@@ -1,15 +1,36 @@
-/* "about-the-app": kortet med tekst om appen */
+/* Kortene på Om appen: sort kant, runde hjørner og blød skygge */
+
+/* Kortene starter 150 px fra toppen, 22 px fra venstre, med 29 px imellem */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 29px;
+  margin: 30px 0 0 22px;
+}
+
 .card {
+  display: flex;
   width: 358px;
-  height: fill-content;
-  padding: 40px 20px;
+  flex-direction: column;
+  gap: 12.8px;
+  padding: 33px 22px;
+  border: 1px solid #000000;
+  border-radius: 32px;
+  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 19.2px;
+  color: #000000;
 }
 
 .text {
-  width: 315px;
-  margin-top: 13px;
+  width: 297px;
   font-size: 14px;
   line-height: 19.2px;
+  color: #000000;
 }
 
 /* En tom linje (19,2 px) mellem afsnittene */
