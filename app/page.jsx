@@ -3,7 +3,7 @@ import ReactiveGradient from "@/components/ReactiveGradient";
 import Screen from "@/components/Screen";
 import SunLogo from "@/components/SunLogo";
 import TodayUv from "@/components/TodayUv";
-import WeekUv from "@/components/WeekUv";
+import WeekDataExample from "@/components/WeekDataExample";
 import styles from "./page.module.css";
 
 /** Forsiden ("front-page" i Figma, 402 × 1599 px). */
@@ -22,12 +22,12 @@ export default function Forside() {
             Sådan kommer din dag i solen, til at se ud.
           </p>
 
-          {/* clock-box + "Højeste UV i dag" + "Info om risiko", alle med data fra OpenUV */}
+          {/* Clock og risikoinformation med data fra OpenUV */}
           <TodayUv />
 
-          {/* week-uv-graphic: ugens højeste UV pr. dag fra OpenUV */}
+          {/* Statisk ugegraf som eksempel — uden API-kald */}
           <div className={styles.weekForecast}>
-            <WeekUv />
+            <WeekDataExample />
           </div>
         </div>
 

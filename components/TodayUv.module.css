@@ -11,6 +11,7 @@
 .infoBoxes {
   display: flex;
   margin-top: 20px;
+  justify-content: flex-end;
   align-items: flex-start;
   gap: 14px;
 }

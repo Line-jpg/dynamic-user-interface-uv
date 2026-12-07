@@ -1,0 +1,26 @@
+.example {
+  width: 353px;
+  max-width: 100%;
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 10px 12px;
+  color: var(--color-white);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+}
+
+.timeGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.graph {
+  width: 353px;
+  max-width: 100%;
+  aspect-ratio: 353 / 288;
+}
