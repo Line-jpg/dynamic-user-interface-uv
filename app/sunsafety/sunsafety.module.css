@@ -14,8 +14,7 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  /* I designet starter "UV forhold" først under navbaren på første skærm */
-  gap: 452px;
+  gap: 24px;
 }
 
 /* De tre kort med 30 px imellem */

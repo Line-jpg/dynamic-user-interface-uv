@@ -7,11 +7,11 @@ import SunLogo from "@/components/SunLogo";
 import UvConditions from "@/components/UvConditions";
 import styles from "./sunsafety.module.css";
 
-/** Solsikkerhed ("sun-safety" i Figma, 402 × 2003 px). */
+/** Solsikkerhed ("sun-safety" i Figma, 402 × 2003 px i Figma, her kortere). */
 export default function SunSafety() {
   return (
     <>
-      <Screen minHeight={2003} tone="cream">
+      <Screen minHeight={1575} tone="cream">
         <PageHeader title="Solsikkerhed" />
 
         <div className={styles.content}>
