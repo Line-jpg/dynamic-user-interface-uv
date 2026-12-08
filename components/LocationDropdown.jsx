@@ -45,7 +45,9 @@ export default function LocationDropdown() {
         aria-label={`Vælg lokation. Nuværende lokation: ${selectedLocation.name}`}
         onClick={() => setOpen((value) => !value)}
       >
-        <img src="/figma/location-pin.svg" alt="" width="11.2" height="19.6" />
+        <span className={styles.pinIcon}>
+          <img src="/figma/location-pin.svg" alt="" width="11.2" height="19.6" />
+        </span>
         <span>{selectedLocation.name}</span>
       </button>
 

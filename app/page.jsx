@@ -17,9 +17,6 @@ export default function Forside() {
         <div className={styles.content}>
           <LocationDropdown />
 
-          {/* front-page-title */}
-          <h1 className={styles.title}>UV Index i dag</h1>
-
           {/* Clock og risikoinformation med data fra OpenUV */}
           <TodayUv />
 

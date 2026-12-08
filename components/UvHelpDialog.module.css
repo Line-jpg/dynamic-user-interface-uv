@@ -9,11 +9,28 @@
   align-items: center;
   justify-content: center;
   padding: 8px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(84, 84, 84, 0.28);
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(255, 255, 255, 0.76)
+  );
+  box-shadow:
+    0 0 0 3px rgba(238, 239, 184, 0.24),
+    0 7px 20px rgba(84, 84, 84, 0.24),
+    inset 0 1px rgba(255, 255, 255, 0.95);
   cursor: pointer;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.trigger:active {
+  transform: scale(0.96);
 }
 
 .trigger:focus-visible,
@@ -23,18 +40,16 @@
 }
 
 .triggerIcon {
-  position: relative;
-  display: block;
-  width: 21px;
-  height: 21px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }
 
 .triggerIcon img {
-  position: absolute;
-  top: -1.5px;
-  left: -1.5px;
+  position: static;
   max-width: none;
-  filter: invert(1);
+  filter: invert(32.94%);
 }
 
 .backdrop {
@@ -49,7 +64,7 @@
 }
 
 .dialog {
-  transform: translateY(-3vh);
+  transform: translateY(-5vh);
   display: flex;
   width: 345px;
   max-width: 100%;

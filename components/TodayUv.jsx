@@ -5,7 +5,6 @@ import { useUv } from "./UvContext";
 import { uvAdvice, uvAtMinutes, uvLevel } from "@/lib/uv";
 import Clock from "./Clock";
 import RiskInformationBox from "./RiskInformationBox";
-import shared from "@/styles/shared.module.css";
 import styles from "./TodayUv.module.css";
 
 /**
@@ -34,7 +33,7 @@ export default function TodayUv() {
   return (
     <>
       {/* clock-box med det interaktive ur centreret */}
-      <div className={`${shared.glassPanel} ${styles.clockPanel}`}>
+      <div className={styles.clockPanel}>
         {/* Uret startes forfra på klokken "nu", når data er hentet */}
         <Clock
           key={uvData ? "loaded" : "loading"}

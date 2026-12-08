@@ -8,7 +8,7 @@
   position: relative;
   width: 306px;
   aspect-ratio: 1;
-  color: var(--color-white);
+  color: var(--color-text-primary);
   font-family: var(--font-sans);
 }
 
@@ -31,7 +31,7 @@
 
 .dial:focus-visible {
   box-shadow:
-    0 0 0 2px var(--color-white),
+    0 0 0 2px var(--color-text-primary),
     0 0 0 6px color-mix(in srgb, var(--uv-color) 70%, transparent);
 }
 
@@ -65,9 +65,13 @@
   width: 24.1px;
   height: var(--spike-thickness);
   max-width: none;
-  transform: translate(-50%, -50%) rotate(calc(90deg + var(--spike-angle))) scaleX(var(--spike-scale));
+  transform: translate(-50%, -50%) rotate(calc(90deg + var(--spike-angle)))
+    scaleX(var(--spike-scale));
   object-fit: fill;
-  filter: drop-shadow(0 0 var(--spike-glow) color-mix(in srgb, var(--uv-color) 75%, transparent));
+  filter: brightness(0) saturate(100%) invert(32.94%)
+    drop-shadow(
+      0 0 var(--spike-glow) color-mix(in srgb, var(--uv-color) 75%, transparent)
+    );
   pointer-events: none;
   transition:
     top 500ms ease,
@@ -183,7 +187,7 @@
 
 .time {
   margin-top: 10px;
-  border: 1.2px solid var(--color-white);
+  border: 1.2px solid var(--color-text-primary);
   border-radius: 10px;
   padding: 6px 8px;
   font-size: 13.7px;

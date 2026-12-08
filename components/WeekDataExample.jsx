@@ -8,16 +8,16 @@ export default function WeekDataExample() {
       <div className={styles.times}>
         <div className={styles.timeGroup}>
           <p>UV starter</p>
-          <p>00:00</p>
+          <p>kl. 08:45</p>
         </div>
         <div className={styles.timeGroup}>
           <p>UV slutter</p>
-          <p>00:00</p>
+          <p>kl.17:13</p>
         </div>
       </div>
       <figure className={styles.graph}>
         <Svg
-          name="week-data-example"
+          name="week-data-example-graphite"
           layout="block"
           alt="Statisk eksempelgraf over UV-indekset gennem ugen, med en top omkring middag."
         />
