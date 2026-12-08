@@ -2,7 +2,7 @@
 .clockPanel {
   display: flex;
   height: 399px;
-  margin-top: 16px;
+  margin-top: 28px;
   align-items: center;
   justify-content: center;
 }
@@ -10,7 +10,7 @@
 /* Rækken med "Højeste UV i dag" og "Info om risiko" */
 .infoBoxes {
   display: flex;
-  margin-top: 20px;
+  margin-top: 28px;
   justify-content: flex-end;
   align-items: flex-start;
   gap: 14px;
