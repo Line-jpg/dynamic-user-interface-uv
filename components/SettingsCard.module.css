@@ -11,7 +11,7 @@
   font-size: 16px;
   font-weight: 700;
   line-height: 19.2px;
-  color: #000000;
+  color: var(--color-text-primary);
 }
 
 .settingList {
@@ -35,5 +35,5 @@
   max-width: 252px;
   font-size: 14px;
   line-height: 19.2px;
-  color: #000000;
+  color: var(--color-text-primary);
 }

@@ -8,8 +8,9 @@
   position: relative;
   width: 306px;
   aspect-ratio: 1;
-  color: var(--color-text-primary);
+  color: var(--clock-text-color, var(--color-text-primary));
   font-family: var(--font-sans);
+  transition: color 300ms ease;
 }
 
 /* Hele skiven er det, man trækker i */
@@ -57,32 +58,39 @@
   transform-origin: center;
 }
 
-.tick img {
+.spike {
   position: absolute;
   top: calc(-146.7px + var(--spike-offset));
   left: 0;
   display: block;
   width: 24.1px;
   height: var(--spike-thickness);
-  max-width: none;
+  background-color: var(--spike-color);
+  -webkit-mask-image: var(--spike-image);
+  mask-image: var(--spike-image);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
   transform: translate(-50%, -50%) rotate(calc(90deg + var(--spike-angle)))
     scaleX(var(--spike-scale));
-  object-fit: fill;
-  filter: brightness(0) saturate(100%) invert(32.94%)
-    drop-shadow(
-      0 0 var(--spike-glow) color-mix(in srgb, var(--uv-color) 75%, transparent)
-    );
+  filter: drop-shadow(
+    0 0 var(--spike-glow) color-mix(in srgb, var(--uv-color) 75%, transparent)
+  );
   pointer-events: none;
   transition:
     top 500ms ease,
     width 500ms ease,
     height 500ms ease,
     transform 500ms ease,
+    background-color 300ms ease,
     filter 500ms ease;
 }
 
 /* Hver 5. streg (timestreg) er længere */
-.tick:nth-child(5n + 1) img {
+.tick:nth-child(5n + 1) .spike {
   width: 36.2px;
 }
 
@@ -187,17 +195,18 @@
 
 .time {
   margin-top: 10px;
-  border: 1.2px solid var(--color-text-primary);
+  border: 1.2px solid var(--clock-text-color, var(--color-text-primary));
   border-radius: 10px;
   padding: 6px 8px;
   font-size: 13.7px;
   line-height: 1;
+  transition: border-color 300ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rotaryFace,
   .timeIndicator,
-  .tick img {
+  .spike {
     transition-duration: 0.01ms;
   }
 }

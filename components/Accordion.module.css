@@ -35,7 +35,7 @@ button.header {
   font-size: 16px;
   font-weight: 700;
   line-height: 22px;
-  color: #000000;
+  color: var(--color-text-primary);
 }
 
 /* Pilen er 20 × 20 px. Tegningen er bredere end boksen og står forskudt, som i Figma. */

@@ -17,12 +17,19 @@ export default function Settings() {
           {/* Push Notifikationer */}
           <SettingsCard
             title="Push Notifikationer"
-            settings={["Hvis UV-indeks stiger over 4", "Personlige tips baseret på hudtype"]}
+            settings={[
+              "Hvis UV-indeks stiger over 3",
+              "Personlige tips baseret på hudtype",
+            ]}
             height={156}
           />
 
           {/* Lokation */}
-          <SettingsCard title="Lokation" settings={["Appen må bruge din live lokation"]} height={132} />
+          <SettingsCard
+            title="Lokation"
+            settings={["Appen må bruge din live lokation"]}
+            height={132}
+          />
 
           {/* Reduceret bevægelse: ikke i Figma, men beholdt, så animationer stadig kan slås fra i hele appen */}
           <ReducedMotionSetting />

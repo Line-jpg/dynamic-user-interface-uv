@@ -6,11 +6,10 @@
   flex-direction: column;
   gap: 28px;
   margin: 30px 0 0 23px;
+  color: var(--color-text-primary);
 }
 
-/* Logoet står samme sted som i Figma, uanset hvor høje kortene er */
+/* Logoet følger kortene med et lille mellemrum. */
 .sunLogo {
-  position: absolute;
-  top: 962px;
-  left: 126px;
+  margin: 60px auto 0;
 }

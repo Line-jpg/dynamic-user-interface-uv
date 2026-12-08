@@ -11,7 +11,7 @@
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: -0.242px;
-  color: #000000;
+  color: var(--color-text-primary);
 }
 
 .levelList {
@@ -38,7 +38,7 @@
   font-size: 12.96px;
   line-height: 1.5;
   letter-spacing: -0.1426px;
-  color: #1e1e1e;
+  color: var(--color-text-primary);
 }
 
 .levelName {

@@ -7,16 +7,21 @@
   display: flex;
   justify-content: space-between;
   margin: 8px 10px 12px;
-  color: var(--color-text-primary);
+  color: var(--uv-high-contrast-color, var(--color-text-primary));
   font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.154px;
+  transition: color 300ms ease;
 }
 
 .timeGroup {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.timeGroup:last-child {
+  align-items: flex-end;
 }
 
 .graph {

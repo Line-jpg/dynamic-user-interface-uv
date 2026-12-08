@@ -14,12 +14,66 @@ const MINUTES_PER_TURN = 12 * 60;
 
 // De 60 streger rundt om uret. Hver er sin egen PNG fra Figma (let forskellige længder).
 const TICK_ASSETS = [
-  "124a5", "cc818", "2f174", "9f6d3", "62d10", "a6d1a", "24234", "e2cb8", "734d7", "97aec",
-  "0088c", "fd47e", "b921b", "23f08", "ab397", "e92bc", "f4e24", "2600c", "b47ca", "15a7d",
-  "3aebc", "b9287", "fc05d", "3a010", "893b8", "44593", "e3e14", "a4082", "0013d", "9b53e",
-  "3eaa4", "3819b", "591ba", "b838b", "4f86d", "4542d", "0371e", "5de89", "e99be", "967fb",
-  "9c768", "3fe98", "9d790", "cd2f4", "45431", "bd38c", "b85c2", "daf71", "48f70", "60710",
-  "65604", "ee873", "0e65b", "20db9", "25d6d", "e084b", "23cce", "80153", "bc5ef", "83404",
+  "124a5",
+  "cc818",
+  "2f174",
+  "9f6d3",
+  "62d10",
+  "a6d1a",
+  "24234",
+  "e2cb8",
+  "734d7",
+  "97aec",
+  "0088c",
+  "fd47e",
+  "b921b",
+  "23f08",
+  "ab397",
+  "e92bc",
+  "f4e24",
+  "2600c",
+  "b47ca",
+  "15a7d",
+  "3aebc",
+  "b9287",
+  "fc05d",
+  "3a010",
+  "893b8",
+  "44593",
+  "e3e14",
+  "a4082",
+  "0013d",
+  "9b53e",
+  "3eaa4",
+  "3819b",
+  "591ba",
+  "b838b",
+  "4f86d",
+  "4542d",
+  "0371e",
+  "5de89",
+  "e99be",
+  "967fb",
+  "9c768",
+  "3fe98",
+  "9d790",
+  "cd2f4",
+  "45431",
+  "bd38c",
+  "b85c2",
+  "daf71",
+  "48f70",
+  "60710",
+  "65604",
+  "ee873",
+  "0e65b",
+  "20db9",
+  "25d6d",
+  "e084b",
+  "23cce",
+  "80153",
+  "bc5ef",
+  "83404",
 ];
 
 // Risikofarver fra designet, sat på WHO-niveauerne fra lib/uv.js.
@@ -35,13 +89,21 @@ const NEUTRAL_COLOR = "#FFFFFF";
 // UV 12 giver fuldt udslag i stregerne (som i designet).
 const FULL_INTENSITY_UV = 12;
 
-const wrapMinutes = (minutes) => ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+const wrapMinutes = (minutes) =>
+  ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 
-export default function Clock({ uvData = null, uvError = null, initialMinutes = 0, onMinutesChange }) {
+export default function Clock({
+  uvData = null,
+  uvError = null,
+  initialMinutes = 0,
+  onMinutesChange,
+}) {
   const dialRef = useRef(null);
   const dragRef = useRef(null);
   // totalMinutes tæller videre forbi midnat, så skiven drejer den korte vej rundt i stedet for baglæns.
-  const [totalMinutes, setTotalMinutes] = useState(() => wrapMinutes(Math.round(initialMinutes)));
+  const [totalMinutes, setTotalMinutes] = useState(() =>
+    wrapMinutes(Math.round(initialMinutes)),
+  );
   const minutes = wrapMinutes(totalMinutes);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -55,10 +117,20 @@ export default function Clock({ uvData = null, uvError = null, initialMinutes = 
   const roundedUv = exactUv === null ? null : Math.round(exactUv);
   const level = roundedUv === null ? null : uvLevel(roundedUv);
   const uvColor = level ? LEVEL_COLORS[level] : NEUTRAL_COLOR;
-  const uvIntensity = exactUv === null ? 0 : Math.min(Math.max(exactUv, 0) / FULL_INTENSITY_UV, 1);
+  const uvIntensity =
+    exactUv === null
+      ? 0
+      : Math.min(Math.max(exactUv, 0) / FULL_INTENSITY_UV, 1);
+  const isVeryHighUv = roundedUv !== null && roundedUv >= 10 && roundedUv <= 12;
+  const spikeColor = isVeryHighUv ? "#F6F4ED" : "#545454";
+  const clockTextColor = isVeryHighUv ? "#F6F4ED" : "#545454";
 
   const uvValue = roundedUv ?? "–";
-  const riskText = uvError ? "Ingen data" : level ? `${level} risiko` : "Henter…";
+  const riskText = uvError
+    ? "Ingen data"
+    : level
+      ? `${level} risiko`
+      : "Henter…";
   const timeText = formatMinutes(minutes);
 
   // Skiven og prikken drejer én omgang pr. 12 timer.
@@ -85,8 +157,13 @@ export default function Clock({ uvData = null, uvError = null, initialMinutes = 
               transform: `rotate(${index * 6}deg)`,
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- små streger fra Figma, ingen optimering nødvendig */}
-            <img alt="" src={`/figma/clock-ticks/${asset}.png`} />
+            <span
+              className={styles.spike}
+              aria-hidden="true"
+              style={{
+                "--spike-image": `url(/figma/clock-ticks/${asset}.png)`,
+              }}
+            />
           </span>
         );
       }),
@@ -96,7 +173,10 @@ export default function Clock({ uvData = null, uvError = null, initialMinutes = 
   function angleFromPointer(clientX, clientY) {
     const bounds = dialRef.current?.getBoundingClientRect();
     if (!bounds) return 0;
-    return Math.atan2(clientY - (bounds.top + bounds.height / 2), clientX - (bounds.left + bounds.width / 2));
+    return Math.atan2(
+      clientY - (bounds.top + bounds.height / 2),
+      clientX - (bounds.left + bounds.width / 2),
+    );
   }
 
   function onPointerDown(event) {
@@ -147,7 +227,12 @@ export default function Clock({ uvData = null, uvError = null, initialMinutes = 
     <section
       className={styles.clock}
       aria-label="Interaktivt UV-ur"
-      style={{ "--uv-color": uvColor, "--uv-intensity": uvIntensity }}
+      style={{
+        "--uv-color": uvColor,
+        "--uv-intensity": uvIntensity,
+        "--spike-color": spikeColor,
+        "--clock-text-color": clockTextColor,
+      }}
     >
       <div
         className={styles.dial}

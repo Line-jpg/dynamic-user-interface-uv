@@ -26,7 +26,7 @@ button.badge {
   border-color: #000000;
   font-size: 17.778px;
   line-height: 21.333px;
-  color: #000000;
+  color: var(--color-text-primary);
 }
 
 /* Den valgte hudtype i det åbne kort: hvid kant */
@@ -48,7 +48,7 @@ button.badge {
   border-color: #000000;
   font-size: 16px;
   line-height: 19.2px;
-  color: #101010;
+  color: var(--color-text-primary);
 }
 
 /* ---- Lukket kort: rækken "Læs om alle hudtyper" ---- */
@@ -71,7 +71,7 @@ button.badge {
   min-width: 1px;
   font-size: 16px;
   line-height: 19.2px;
-  color: #000000;
+  color: var(--color-text-primary);
 }
 
 .expandButton {

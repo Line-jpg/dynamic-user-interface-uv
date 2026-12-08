@@ -12,6 +12,7 @@ export function UvProvider({ children }) {
   const [uvData, setUvData] = useState(null);
   const [uvError, setUvError] = useState(null);
   const [locationKey, setLocationKey] = useState(DEFAULT_LOCATION_KEY);
+  const isHighContrastUv = uv !== null && Math.round(uv) >= 10 && Math.round(uv) <= 12;
   useEffect(() => {
     let cancelled = false;
     setUvData(null);
@@ -38,7 +39,14 @@ export function UvProvider({ children }) {
   }, [locationKey]);
   return (
     <UvContext.Provider value={{ uv, setUv, uvData, uvError, locationKey, setLocationKey }}>
-      {children}
+      <div
+        style={{
+          display: "contents",
+          "--uv-high-contrast-color": isHighContrastUv ? "#F6F4ED" : "#545454",
+        }}
+      >
+        {children}
+      </div>
     </UvContext.Provider>
   );
 }

@@ -9,10 +9,12 @@
   width: 299px;
   height: 37px;
   margin: 30px 0 0 -1px;
+  color: var(--uv-high-contrast-color, var(--color-text-primary));
   text-align: start;
   font-size: 24px;
   font-weight: 700;
   line-height: 1.5;
+  transition: color 300ms ease;
 }
 
 .intro {

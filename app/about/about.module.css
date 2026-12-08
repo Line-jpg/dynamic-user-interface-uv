@@ -1,8 +1,6 @@
 /* Om appen ("about" i Figma) */
 
-/* Logoet står samme sted som i Figma, uanset hvor høje kortene er */
+/* Logoet følger kortene med et lille mellemrum. */
 .sunLogo {
-  position: absolute;
-  top: 957px;
-  left: 126px;
+  margin: 60px auto 0;
 }
